@@ -1,4 +1,35 @@
-# GitHub Repository Bootstrap
+# CompetencyLedger
+
+**Status: owner-authorized shared-package repository — implementation and production readiness are not yet established.**
+
+CompetencyLedger provides reusable workforce competency data and evidence components: versioned role/skill taxonomies, competency definitions, proficiency descriptors, source-linked evidence, rubric assessment records, skills-gap mapping, and development objectives.
+
+It is not an HRIS, learning-management system, employee-ranking engine, or autonomous hiring/employment decision-maker. Consumers retain their own domain policies and final HR, hiring, learning, and performance decisions.
+
+## Core capability boundary
+
+1. **Versioned taxonomy:** roles, skills, competency definitions, and proficiency descriptors.
+2. **Evidence records:** work samples, observations, assessments, manager notes, and learning activities with source, date, and context.
+3. **Evidence quality:** distinguish observed facts, self-report, inference, and manager judgment, including confidence and limitations.
+4. **Gap analysis:** represent missing/insufficient evidence as unknown—not as lack of competence.
+5. **Development objectives:** link gaps to learning resources and measurable practice outcomes.
+6. **Longitudinal history:** preserve changes to role and competency definitions and evidence over time.
+7. **Fairness and contestability:** coverage-gap explanations, correction, and appeal mechanisms.
+8. **Employee control:** purpose-bound access, retention, deletion, and transparent evidence use.
+
+## Privacy and integration principles
+
+- Versioned schemas/APIs/SDKs; consumers retain domain decisions and policies.
+- No pooling of employee/candidate data across organizations without explicit lawful basis and governance.
+- Tenant isolation, purpose-bound access, minimization, retention/deletion, and audit by default.
+- Avoid unsupported inferences, opaque universal skill scores, or treating missing evidence as negative.
+- Never automate candidate rejection, employee ranking, promotion, compensation, or termination decisions.
+
+## Adoption boundary
+
+The portfolio register lists planned consumers, not verified adopters. Establish consumer contracts and integration tests before claiming adoption or production readiness.
+
+**Non-claims:** CompetencyLedger does not certify employee competence, provide employment advice, or replace HRIS/LMS systems. It does not own consumer-specific employment or educational decisions.
 
 [GitHub Repository Bootstrap — repository template for AI agent pending-work recovery](https://mojtaba-arvin.github.io/github-repository-bootstrap/)
 
