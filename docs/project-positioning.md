@@ -1,131 +1,139 @@
-# Project Positioning and Repository Metadata
+# CompetencyLedger: Product Positioning and Scope
 
-This document records the evidence-based product description and public discovery metadata for GitHub Repository Bootstrap. It is intended to keep the README, GitHub repository About section, talks, and release descriptions consistent.
+## Canonical definition
 
-## One-sentence description
+CompetencyLedger is an owner-authorized shared-package concept for versioned workforce role and skill taxonomies, competency definitions, proficiency descriptors, source-linked evidence, rubric assessment records, skills-gap analysis, and development objectives.
 
-GitHub Repository Bootstrap is a GitHub-native foundation for creating and adopting repositories, safely evolving shared engineering standards, and coordinating recoverable agent work through repository-owned state and a single canonical workflow writer.
+Its intended purpose is to make competency definitions and the evidence associated with them reusable, traceable, and interpretable over time. It is not intended to make hiring, promotion, compensation, performance, or termination decisions.
 
-## The problem
+**Status:** definition and engineering-foundation stage. This document describes the authorized product direction. It does not claim that a production package, API, SDK, database, assessment engine, or consumer integration exists.
 
-A repository template is effective at project creation, but it does not by itself solve the ongoing maintenance of shared engineering practices.
+## Problem hypothesis
 
-Teams and individual maintainers commonly face three related problems:
+Role expectations and evidence of work-related capability are often represented in different systems and formats. Role descriptions, skill taxonomies, work samples, observations, learning activity, assessments, and manager feedback may use inconsistent terminology and may lose their source or historical context.
 
-1. Repeating the same baseline setup across repositories creates maintenance drift.
-2. Blindly synchronizing template files can overwrite destination-specific work or governance.
-3. Moving all lifecycle decisions into a central service can create operational coupling and a new control-plane dependency.
-4. Agent work is fragile across crashes, lost context, and concurrent runs; external managers and state stores solve this by taking repository ownership away from the destination.
+The product hypothesis is that shared, versioned competency contracts can help consuming systems connect:
+- the skills and competencies expected for a role;
+- the proficiency descriptors and rubrics used to discuss those expectations;
+- the evidence available for a particular person and competency;
+- the limitations and quality of that evidence;
+- development objectives that respond to an identified gap.
 
-Bootstrap addresses shared-baseline maintenance and agent-work recovery while preserving destination ownership and autonomy.
+This is a problem hypothesis. No user research, customer validation, market sizing, or measured outcome is recorded here.
 
-## What the project provides
+## Intended users and consumers
 
-### Initialize new repositories
+Potential users and consumers may include systems that manage role definitions, workforce development, learning, assessment, or internal skills inventories. These are candidate integration contexts, not confirmed customers or adopters.
 
-A new repository can be created from the GitHub template and then initialized through a destination-owned workflow. Initialization is proposed as a pull request and requires destination-side review. GitHub template creation does not copy repository settings, secrets, permissions, or Actions configuration; those remain explicit destination setup and verification tasks.
+A consuming organization remains responsible for its own role model, policies, employee communications, permissions, and decisions. A planned consumer in a portfolio register is not proof of an integration or adoption. Adoption requires a named consumer maintainer, a documented interface contract, compatibility expectations, and integration tests.
 
-### Adopt existing repositories
+The Learning & Assessment Engine retains learning-progress and assessment primitives. CompetencyLedger is intended to connect competency definitions to roles and source-linked work evidence; it does not replace the learning system.
 
-An existing project does not need to be recreated. Adoption observes a bounded set of relevant paths at an exact destination commit, produces a read-only plan, classifies ownership, and proposes compatible Bootstrap capabilities and a destination manifest through a reviewable pull request. Project-specific files are preserved; ambiguous collisions fail closed.
+## Domain model boundaries
 
-### Update shared capabilities
+### Role and skill taxonomy
 
-Adopters can select an immutable Bootstrap source commit. The updater compares only explicitly `bootstrap-managed` paths, uses recorded content digests to detect local drift, and creates a destination pull request for eligible changes. It does not silently synchronize every repository, delete removed files, overwrite local edits, write directly to the default branch, or merge/enable Auto-merge as part of Apply. After exact PR read-back, the invoking agent may enable Auto-merge separately when all destination-required gates remain enforced.
+Represent roles, skills, competencies, and proficiency descriptors using stable identifiers and explicit versions. Taxonomy changes must preserve historical interpretation: an assessment against an earlier version must not silently acquire the meaning of a later definition.
 
-## Core engineering ideas
+### Evidence
 
-- **Ownership-aware updates:** `bootstrap-managed`, `repository-owned`, `owner-managed`, and `externally-managed` paths have distinct authority boundaries.
-- **Immutable provenance:** source revisions and destination base commits are pinned so a plan has a reproducible input state.
-- **Digest-based drift detection:** existing content is compared with recorded and expected digests; unexpected local changes become conflicts.
-- **Preview/apply separation:** planning is read-only; apply is bound to the exact destination base, plan digest, and idempotency key.
-- **Concurrency and retry safety:** stale destination state is rejected; retries reuse only matching work rather than overwriting divergent branches.
-- **Pull-request governance:** destination CI and maintainers retain final acceptance and merge authority.
-- **Read-back verification:** the resulting PR head, changed paths, file modes, and content digests are checked before completion is claimed.
-- **Decoupled components:** Bootstrap owns its public baseline and update contract; Gateway can provide authorized orchestration; the destination owns its application, settings, credentials, and final decisions.
-- **Repository-native recovery:** one dedicated open Issue stores the compact Pending Work index; one destination-owned event workflow is its canonical writer; agents read and resume rather than publish state.
-- **Serialized writer and atomic claims:** GitHub Actions concurrency control serializes snapshot publication; deterministic Issue refs use GitHub's atomic create-ref operation to converge concurrent claims.
-- **Rebuild, do not replay:** each refresh reconstructs the snapshot from current GitHub Issues, PRs, and branches. Partial coverage is explicit and never interpreted as proof of absence.
-- **Fail-closed relationships:** ambiguous or unknown links between Issues, branches, and PRs require inspection; stale/orphaned work is not automatically deleted or overwritten.
+Evidence records should preserve, as appropriate:
+- the referenced role, skill, competency, or proficiency descriptor;
+- source identity or source reference and provenance;
+- date or relevant time period;
+- context and the work or activity being described;
+- evidence type and recording actor;
+- confidence, recency, coverage, and known limitations;
+- correction, dispute, and supersession history.
 
-## Intended audience
+Evidence should not be detached from its origin or converted into an unexplained score.
 
-- Senior and Staff engineers maintaining multiple repositories.
-- Tech leads responsible for consistent engineering practices across projects.
-- Platform and developer-experience engineers building lightweight, GitHub-native paved roads.
-- Teams introducing repository-aware AI coding agents and reusable Agent Skills under explicit governance.
+### Evidence quality
 
-The project is especially relevant when maintainers want reusable standards but cannot accept destructive template synchronization or mandatory centralized runtime infrastructure.
+Keep these categories distinct:
+- **Observed fact:** directly recorded behavior or artifact with a traceable source.
+- **Self-report:** a person's own account of experience, skill, or activity.
+- **Inference:** an interpretation derived from other evidence, with its method and limitations made explicit.
+- **Manager judgment:** an assessment or interpretation attributed to the responsible reviewer and its context.
 
-## Relationship to current engineering trends
+These categories are not interchangeable. Confidence and evidence coverage do not erase the category or provenance.
 
-Bootstrap has meaningful overlap with several established areas, but should not be described as a complete product in each category:
+### Assessment and proficiency
 
-| Area | Relationship | Accurate claim |
-|---|---|---|
-| Platform Engineering | Provides reusable repository capabilities and a lightweight paved-road foundation. | A GitHub-native building block for platform engineering, not a complete Internal Developer Platform. |
-| Golden Paths | Packages repeatable repository conventions, workflows, and engineering guidance. | Supports reusable, adaptable engineering paths without forcing every repository to be identical. |
-| Developer Experience | Reduces repeated setup and makes shared practices discoverable and maintainable. | Improves repository onboarding and baseline maintenance. |
-| GitOps / change governance | Uses versioned inputs, declarative ownership metadata, reviewable pull requests, and verification. | Applies Git-based change-control ideas to shared repository files; it is not a general infrastructure reconciler. |
-| Agentic / AI-assisted engineering | Publishes discoverable Agent Skills and repository guidance with explicit triggers and authority boundaries, plus a repository-local recovery index for in-progress work. | Makes repository workflows more agent-operable and recoverable; it is not an autonomous agent runtime or general-purpose multi-agent scheduler. |
+An assessment record should identify the rubric and taxonomy versions, assessor context, evidence references, outcome, and limitations. It is a contextual assessment, not an immutable fact about a person's capability or potential.
 
-Use these connections to explain the engineering context, not as unsupported claims of category leadership or market adoption.
+### Gap analysis
 
-## What Bootstrap is not
+A gap is a comparison between versioned role/competency expectations and the evidence available for the relevant context. The model must distinguish:
+- evidence supports the expected proficiency;
+- evidence suggests further development may be useful;
+- evidence is insufficient, stale, disputed, or not applicable;
+- the competency is not assessed.
 
-- Not a repository fleet manager, inventory dashboard, or continuous drift-monitoring service.
-- Not an external control plane, hosted state server, external queue, or central database for Pending Work. The writer queue is GitHub Actions concurrency; the state record is a GitHub Issue in the destination repository.
-- Not a transactional event ledger or strongly consistent task database; the recovery index is eventually consistent and explicitly records incomplete coverage.
-- Not a general-purpose repository lifecycle manager.
-- Not a mechanism for forcing every adopter to the same version or automatically rolling out changes.
-- Not a replacement for destination CI, branch protection, code review, or maintainer judgment.
-- Not a complete Internal Developer Platform or autonomous AI-agent runtime.
+Insufficient evidence is unknown. It must not be interpreted as lack of competence.
 
-## Recommended GitHub About metadata
+### Development objectives
 
-### Description
+A development objective may link a competency gap to learning resources, practice, mentoring, or other development activity and to observable outcomes. Learning activity and assessment execution remain with the appropriate consumer or Learning & Assessment Engine. CompetencyLedger stores the relationship to role and evidence context.
 
-Use this concise description in the repository About field:
+### Longitudinal history
 
-> GitHub-native repository standards and agent work recovery: one repo-local state Issue, one canonical workflow writer, no external state plane.
+Preserve versioned role definitions, competency expectations, evidence, assessment records, and corrections over time. Effective dates and supersession relationships should make it possible to reconstruct what was known and which definitions applied at a historical point.
 
-### Website
+## Fairness, correction, and contestability
 
-Do not set a separate Website URL until the project has a dedicated documentation site or maintained demo. The README and architecture documents already provide the canonical project entry points; linking the repository back to itself adds little value.
+The package must make evidence coverage gaps, limitations, and uncertainty visible. People affected by a record should have a defined path to understand its source, request correction, challenge an interpretation, and appeal an assessment through the responsible consuming organization.
 
-### Topics
+No single universal employee score or ranking is part of the authorized scope. Missing evidence, uneven access to opportunities, or differences in documentation practices must not be treated as proof of lower competence.
 
-Recommended initial topics, ordered by relevance:
+## Privacy and security requirements
 
-- `github-template`
-- `repository-template`
-- `platform-engineering`
-- `developer-experience`
-- `repository-governance`
-- `engineering-standards`
-- `github-actions`
-- `automation`
-- `agent-skills`
-- `ai-agents`
-- `agent-coordination`
-- `agent-recovery`
+Before any real employee or candidate data is processed, define:
+1. the specific purpose and minimum necessary data for each use case;
+2. tenant isolation and purpose-bound access controls;
+3. data minimization, retention, deletion, export, and correction;
+4. source provenance and auditability for access and changes;
+5. controls for sensitive information and potentially biased evidence;
+6. transparent explanation and correction/appeal workflows;
+7. separation between evidence records and consumer employment decisions.
 
-Keep the topic set focused. Revisit it when the public feature set changes; do not add unrelated popular topics merely to chase search traffic.
+No compliance status, legal basis, privacy architecture, or production security review is established by this repository.
 
-## Public messaging
+## Explicit non-goals
 
-### Short
+CompetencyLedger is not:
+- an HRIS, payroll, recruiting, or learning-management system;
+- a universal employee or candidate score, leaderboard, or ranking engine;
+- a candidate-rejection, selection, promotion, compensation, or termination recommender;
+- an autonomous decision-maker for employment or educational outcomes;
+- a cross-organization pool of employee/candidate personal data;
+- a certification authority or a substitute for professional judgment;
+- a replacement for consumer-owned access policies, workflows, or domain rules.
 
-Repository-native engineering standards and recoverable agent work—without an external control plane.
+Consumers retain final domain decisions. The package must not automate or recommend consequential employment decisions.
 
-### Medium
+## Product and implementation status
 
-Create and adopt repositories, evolve shared engineering standards safely, and recover agent work from repository-owned state with one canonical writer, serialized refreshes, atomic claims, and fail-closed relationship checks.
+The repository is currently at definition and engineering-foundation stage. The documentation identifies the intended shared-package boundary and proposed milestones. It does not establish that the domain schemas, validation library, API, SDKs, storage, assessment workflow, privacy controls, or integrations have been implemented.
 
-### Technical differentiator
+The inherited GitHub Repository Bootstrap workflows, policies, agent skills, schemas, maintenance scripts, and tests are repository engineering scaffolding. They are not CompetencyLedger product architecture or functionality.
 
-Unlike a file-copy template or external agent manager, Bootstrap preserves destination ownership. Its Pending Work index lives in one GitHub Issue, is rebuilt by one destination-owned workflow, and is read—not written—by agents. Serialized refreshes and atomic Git ref claims coordinate concurrent work; ambiguous or incomplete evidence fails closed. The snapshot is eventually consistent, not a transactional event log. The complete writer, refresh, claim, and recovery contract is documented in [Pending Work Recovery and Auto-merge Lifecycle](architecture/pending-work-recovery.md). Separately, versioned template updates use explicit ownership, immutable provenance, drift detection, preview/apply binding, and reviewed pull requests.
+## Proposed validation and delivery sequence
 
-## Evidence required for stronger claims
+1. Validate terminology and the initial role/skill taxonomy scope with intended consumers.
+2. Specify versioned role, skill, competency, and proficiency contracts.
+3. Specify source-linked evidence and evidence-quality categories.
+4. Specify assessment provenance, gap semantics, and unknown/insufficient evidence behavior.
+5. Specify longitudinal history, corrections, disputes, and appeals.
+6. Complete privacy, tenant-isolation, authorization, retention, deletion, and audit requirements.
+7. Add synthetic-data examples, schema validation, and contract tests.
+8. Agree consumer-specific mappings and integration tests.
+9. Select implementation technology and define a release boundary from the validated contracts.
 
-Before claiming broad adoption, measurable productivity gains, production-grade compatibility across all agent hosts, or complete end-to-end Gateway operation, publish corresponding evidence. Tests establish deterministic behavior for covered cases; live adopter evidence requires authorized destination runs, reviewed pull requests, exact-head verification, and destination read-back.
+This sequence is a proposed plan, not an approved delivery schedule or production-readiness claim.
+
+## Public description
+
+**Short:** Versioned workforce competency definitions and source-linked evidence for skills, roles, proficiency, and development.
+
+**Expanded:** CompetencyLedger explores reusable, versioned contracts for role and skill taxonomies, competency evidence, assessment context, skills-gap analysis, and development objectives. It is in definition and engineering-foundation work; production implementation and consumer adoption are not established.
